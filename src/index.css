@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+.btn-menu{
+    color: black;
+    font-size: medium;
+    font-family: sans-serif;
+}
+
+.btn-menu a:hover{
+    color: blue;
+    border: 1px solid blue;
+    padding: 10px;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+html{
+    scroll-behavior: smooth;
+    transition: ease-in-out;
+}
