@@ -10,6 +10,11 @@ import Courses from "./components/admin/courses"
 import Category from "./components/admin/category"
 import Settings from "./components/admin/settings"
 
+import UserDashboard from './components/user/dashboard'
+import UserCourses from './components/user/courses'
+import UserSettings from './components/user/settings'
+import ClassRoom from "./components/user/class-room"
+
 const Home = lazy(() => import("./components/home"))
 const Signup = lazy(() => import("./components/home/signup"))
 const Login = lazy(() => import("./components/home/login"))
@@ -65,7 +70,12 @@ const App = () => {
             <Route path="settings" element={getSuspense(Settings)} />
           </Route>
 
-          <Route path="/user" element={getSuspense(User)} />
+          <Route path="/user" element={getSuspense(User)}>
+            <Route path="dashboard" element={<UserDashboard />} />
+            <Route path="courses" element={<UserCourses />} />
+            <Route path="settings" element={<UserSettings />} />
+            <Route path="class-room" element={<ClassRoom />} />
+          </Route>
         </Routes>
       </Context.Provider>
     </BrowserRouter>

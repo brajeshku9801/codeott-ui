@@ -33,7 +33,7 @@ const Admin = () => {
 
     return(
         <div className="">
-            <nav className="bg-gradient-to-t from-[#FF9A9E] to-[#FAD0C4] w-full px-6 py-4 shadow-lg flex justify-between items-center">
+            <nav className="bg-gradient-to-t from-[#FF9A9E] to-[#FAD0C4] w-full px-6 py-3 shadow-lg flex justify-between items-center">
                 <div>
                     <img src="/images/logo.png" alt="logo" width={110} />
                 </div>
@@ -53,7 +53,7 @@ const Admin = () => {
                 open && <div className="w-full h-full bg-black/60 absolute top-0 left-0 z-1 animate__animated animate__fadeIn">
 
                 <aside className="w-[280px] bg-white h-full absolute top-0 left-0 animate__animated animate__slideInLeft z-100">
-                    <div className="bg-gradient-to-t from-[#FF9A9E] to-[#FAD0C4] border-b border-gray-300 px-4 py-4 flex justify-between">
+                    <div className="bg-gradient-to-t from-[#FF9A9E] to-[#FAD0C4] border-b border-gray-300 px-4 py-3 flex justify-between">
                         <img src="/images/logo.png" alt="logo" width="100" />
 
                         <button onClick={()=> setOpen(false)}>

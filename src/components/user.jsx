@@ -1,6 +1,93 @@
+import { useState } from "react"
+import {Link, Outlet, useLocation, Navigate} from 'react-router-dom'
+
 const User = () => {
+    const [open, setOpen] = useState(false)
+    const location = useLocation()
+
+    const menu_btn = [
+        {
+            label: 'Dashboard',
+            icon: 'ri-dashboard-line',
+            url: '/user/dashboard'
+        },
+        {
+            label: 'Courses',
+            icon: 'ri-book-open-line',
+            url : '/user/courses'
+        },
+        {
+            label: 'ClassRoom',
+            icon: 'ri-vidicon-line',
+            url: '/user/class-room'
+        },
+        {
+            label: 'Settings',
+            icon: 'ri-settings-3-line',
+            url : '/user/settings'
+        }
+    ]
+
+    if(location.pathname === '/user')
+        return <Navigate to='/user/dashboard' />
+
     return(
-        <div>user</div>
+        <div className="">
+            <nav className="bg-gradient-to-t from-[#FF9A9E] to-[#FAD0C4] w-full px-6 py-3 shadow-lg flex justify-between items-center">
+                <div>
+                    <img src="/images/logo.png" alt="logo" width={110} />
+                </div>
+
+                <div className="flex space-x-6 btn-menu">
+                    <button className="w-[40px] h-[40px] rounded-full border cursor-pointer">
+                        <i className="ri-logout-circle-r-line"></i>
+                    </button>
+
+                    <button className="w-[40px] h-[40px] rounded-full border cursor-pointer" onClick={()=> setOpen(!open)}>
+                        <i className="ri-menu-3-line"></i>
+                    </button>
+                </div>
+            </nav>
+
+            {
+                open && <div className="w-full h-full bg-black/60 absolute top-0 left-0 z-1 animate__animated animate__fadeIn">
+
+                <aside className="w-[280px] bg-white h-full absolute top-0 left-0 animate__animated animate__slideInLeft z-100">
+                    <div className="bg-gradient-to-t from-[#FF9A9E] to-[#FAD0C4] border-b border-gray-300 px-4 py-3 flex justify-between">
+                        <img src="/images/logo.png" alt="logo" width="100" />
+
+                        <button onClick={()=> setOpen(false)}>
+                            <i className="ri-close-circle-line text-lg font-semibold text-rose-600 cursor-pointer"></i>
+                        </button>
+                    </div>
+                    
+                    <center>
+                        <div className="flex flex-col">
+                            <button className="w-[100px] h-[100px] rounded-full border mx-auto mt-6 mb-3">
+                                <i className="ri-user-line text-6xl"></i>
+                            </button>
+                            <label className="text-lg text-gray-600">user</label>
+                            <p className="text-lg text-gray-600">user@gmail.com</p>
+                        </div>
+                    </center>
+
+                    <div className="flex flex-col mt-6 px-4 space-y-4">
+                        {
+                            menu_btn.map((item, index) => (
+                                <Link key={index} to={item.url} className={`text-left px-4 py-2 bg-gray-300 text-black rounded-lg cursor-pointer w-full font-medium hover:bg-gradient-to-t from-[#FF9A9E] to-[#FAD0C4] ${location.pathname === item.url ? 'bg-gradient-to-t from-[#FF9A9E] to-[#FAD0C4]' : 'bg-gray-300' }`} onClick={()=> setOpen(false)}>
+                                    <i className={item.icon}></i> {item.label}
+                                </Link>
+                            ))
+                        }
+                    </div>
+                </aside>
+            </div>
+            }
+
+            <div className="bg-white shadow-lg w-10/12 rounded-lg p-8 mx-auto my-8">
+                <Outlet />
+            </div>
+        </div>
     )
 }
 
