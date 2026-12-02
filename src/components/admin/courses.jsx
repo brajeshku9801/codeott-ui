@@ -1,9 +1,76 @@
 import { Button } from "antd"
 import { useState } from "react"
+import {http, fetcher} from '../lib/http_request'
+import { message } from "antd"
+import useSWR, { mutate } from 'swr'
 
 const Courses = () => {
 
+    const {data:product, error:productErr, isLoading:productLoading} = useSWR('/course/fetch', fetcher)
+
+    const emptyCourse = {
+        title: '',
+        category: '',
+        price: '',
+        discount: '',
+        duration: '',
+        description: ''
+    }
+
+    const [course, setCourse] = useState(emptyCourse)
     const [openModel, setOpenModel] = useState(false)
+    const [courseLoading, setCourseLoading] = useState(false)
+
+    const handleCourseInput = (e) => {
+        const input = e.target
+        setCourse({
+            ...course,
+            [input.name]: input.value
+        })
+    }
+
+    const create_course = async (e) => {
+        try{
+            e.preventDefault()
+            setCourseLoading(true)
+            const {data} = await http.post('/course/create', course)
+            message.success(data.message)
+            e.target.reset()
+
+            mutate('/course/fetch')
+
+            setTimeout(()=> {
+                setOpenModel(false)
+            }, 2000)
+        }
+        catch(err){
+            message.error(err.response ? err.response.data.message : err.message)
+        }
+        finally{
+            setCourseLoading(false)
+        }
+    }
+
+    const deleteCourse =  async (id) => {
+        try{
+            const {data} = await http.delete(`/course/delete/${id}`)
+            message.success(data.message)
+            mutate('/course/fetch')
+        }
+        catch(err){
+            message.error(err.response ? err.response.data.message : err.message)
+        }
+    }
+
+    if(productLoading)
+        return(
+            <div>Loading..</div>
+        )
+
+    if(productErr)
+        return (
+            <div>somethins is undefined !</div>
+        )
 
     return(
         <div className="animate__animated animate__fadeIn">
@@ -29,16 +96,16 @@ const Courses = () => {
                             </button>
                         </div>
 
-                        <form className="px-6 my-6 space-y-5">
+                        <form className="px-6 my-6 space-y-5" onSubmit={create_course}>
                             <div className="flex flex-col text-white space-y-1">
                                 <label>Course title <b className="text-rose-600">*</b></label>
-                                <input required type="text" name="title" placeholder="Enter your title" className="p-2 border border-indigo-400 rounded-lg focus:outline-indigo-600" />
+                                <input required type="text" name="title" placeholder="Enter your title" className="p-2 border border-indigo-400 rounded-lg focus:outline-indigo-600" onChange={handleCourseInput} />
                             </div>
 
                             <div className="flex flex-col space-y-1">
                                 <label className="text-white">Select category <b className="text-rose-600">*</b></label>
 
-                                <select name="category" className="text-white bg-black rounded-lg p-2 border border-indigo-400 focus:outline-indigo-600">
+                                <select name="category" className="text-white bg-black rounded-lg p-2 border border-indigo-400 focus:outline-indigo-600" onChange={handleCourseInput}>
                                     <option>Choose category</option>
                                     <option>Home</option>
                                     <option>Programing</option>
@@ -47,38 +114,47 @@ const Courses = () => {
 
                             <div className="flex flex-col text-white space-y-1">
                                 <label>Price <b className="text-rose-600">*</b></label>
-                                <input required type="number" name="price" placeholder="₹ 0.00" className="p-2 border border-indigo-400 rounded-lg focus:outline-indigo-600" />
+                                <input required type="number" name="price" placeholder="₹ 0.00" className="p-2 border border-indigo-400 rounded-lg focus:outline-indigo-600" onChange={handleCourseInput} />
                             </div>
 
                             <div className="flex flex-col text-white space-y-1">
                                 <label>Discount <b className="text-rose-600">*</b></label>
-                                <input required type="number" name="discount" placeholder="10%" className="p-2 border border-indigo-400 rounded-lg focus:outline-indigo-600" />
+                                <input required type="number" name="discount" placeholder="10%" className="p-2 border border-indigo-400 rounded-lg focus:outline-indigo-600" onChange={handleCourseInput} />
+                            </div>
+
+                            <div className="flex flex-col text-white space-y-1">
+                                <label>Duration <b className="text-rose-600">*</b></label>
+                                <input required type="number" name="duration" placeholder="Enter course duration" className="p-2 border border-indigo-400 rounded-lg focus:outline-indigo-600" onChange={handleCourseInput} />
                             </div>
 
                             <div className="flex flex-col text-white space-y-1">
                                 <label>Descripton <b className="text-rose-600">*</b></label>
-                                <textarea rows='4' required type="text" name="description" placeholder="Explain about course" className="p-2 border border-indigo-400 rounded-lg focus:outline-indigo-600"></textarea>
+                                <textarea rows='4' required type="text" name="description" placeholder="Explain about course" className="p-2 border border-indigo-400 rounded-lg focus:outline-indigo-600" onChange={handleCourseInput}></textarea>
                             </div>
 
-                            <button className="mt-4 w-full py-2.5 text-center cursor-pointer bg-indigo-600 rounded-lg font-medium text-white">Create course</button>
+                            {
+                                courseLoading ? <button disabled className="mt-4 w-full py-2.5 text-center cursor-pointer bg-gray-600 rounded-lg font-medium text-black">Loading..</button> : <button className="mt-4 w-full py-2.5 text-center cursor-pointer bg-indigo-600 rounded-lg font-medium text-white">Create course</button>
+                            }
                         </form>
                     </div>
                 </div>
             }
 
             <div className="grid grid-cols-3 gap-6">
-                        <div className="my-6 border border-gray-400 rounded-lg overflow-hidden">
+                {
+                    product && product.map((item, index) => (
+                        <div key={index} className="my-6 border border-gray-400 rounded-lg overflow-hidden">
                             <img src="/images/html.png" alt="html" className="w-full h-[200px] object-cover" />
 
                             <div className="px-4 space-x-3 my-4 font-medium">
-                                <h1 className="text-gray-800 text-lg mb-4">HTML tutorial</h1>
-                                <label>₹ 8000</label>
-                                <del className="text-gray-500">₹ 10000</del>
-                                <span className="text-green-600">20%</span>
+                                <h1 className="text-gray-800 text-lg mb-4">{item.title}</h1>
+                                <label>₹ {(item.price - (item.price*item.discount)/100).toFixed(2)}</label>
+                                <del className="text-gray-500">₹ {item.price}</del>
+                                <span className="text-green-600">{item.discount}%</span>
                             </div>
 
                             <div className="px-4 mb-4 space-x-3">
-                                <button className="w-10 h-10 rounded-full border border-rose-400 cursor-pointer">
+                                <button className="w-10 h-10 rounded-full border border-rose-400 cursor-pointer" onClick={()=> deleteCourse(item._id)}>
                                     <i class="ri-delete-bin-line font-medium text-rose-600 text-lg"></i>
                                 </button>
 
@@ -95,7 +171,8 @@ const Courses = () => {
                                 </button>
                             </div>
                         </div>
-
+                    ))
+                }
             </div>
         </div>
     )
