@@ -18,6 +18,7 @@ const Courses = () => {
     }
 
     const [course, setCourse] = useState(emptyCourse)
+    const [id, setId] = useState(null)
     const [openModel, setOpenModel] = useState(false)
     const [courseLoading, setCourseLoading] = useState(false)
 
@@ -62,6 +63,24 @@ const Courses = () => {
         }
     }
 
+    const editCourse = (item) => {
+        setId(item._id)
+        delete item._id
+        setCourse(item)
+        setOpenModel(true)
+    }
+
+    const save_changes = (e) => {
+        e.preventDefault()
+        console.log(course)
+    }
+
+    const closeModel = () => {
+        setId(null)
+        setCourse(emptyCourse)
+        setOpenModel(false)
+    }
+
     if(productLoading)
         return(
             <div>Loading..</div>
@@ -82,7 +101,7 @@ const Courses = () => {
 
             {
                 openModel && 
-                <div className="w-full h-full overflow-y-scroll bg-black/70 p-6 absolute top-0 left-0 animate__animated animate__pulse">
+                <div className="w-full h-full overflow-y-scroll p-6 absolute bottom-0 left-0 animate__animated animate__pulse">
 
                     <div className="w-6/12 h-[500px] bg-black absolute overflow-y-scroll rounded-lg" style={{
                         top: '50%',
@@ -91,49 +110,53 @@ const Courses = () => {
                     }}>
                         <div className="flex justify-between border-b border-gray-400 py-3 px-6">
                             <h1 className="text-gray-200 text-lg font-medium">Create course</h1>
-                            <button onClick={() => setOpenModel(false)}>
+                            <button onClick={closeModel}>
                                 <i className="ri-close-circle-line text-rose-600 font-medium text-2xl"></i>
                             </button>
                         </div>
 
-                        <form className="px-6 my-6 space-y-5" onSubmit={create_course}>
+                        <form className="px-6 my-6 space-y-5" onSubmit={!id ? create_course : save_changes}>
                             <div className="flex flex-col text-white space-y-1">
                                 <label>Course title <b className="text-rose-600">*</b></label>
-                                <input required type="text" name="title" placeholder="Enter your title" className="p-2 border border-indigo-400 rounded-lg focus:outline-indigo-600" onChange={handleCourseInput} />
+                                <input value={course.title} required type="text" name="title" placeholder="Enter your title" className="p-2 border border-indigo-400 rounded-lg focus:outline-indigo-600" onChange={handleCourseInput} />
                             </div>
 
                             <div className="flex flex-col space-y-1">
                                 <label className="text-white">Select category <b className="text-rose-600">*</b></label>
 
                                 <select name="category" className="text-white bg-black rounded-lg p-2 border border-indigo-400 focus:outline-indigo-600" onChange={handleCourseInput}>
-                                    <option>Choose category</option>
-                                    <option>Home</option>
-                                    <option>Programing</option>
+                                    <option value="">Choose category</option>
+                                    <option value="home">Home</option>
+                                    <option value="programming">Programing</option>
                                 </select>
                             </div>
 
                             <div className="flex flex-col text-white space-y-1">
                                 <label>Price <b className="text-rose-600">*</b></label>
-                                <input required type="number" name="price" placeholder="₹ 0.00" className="p-2 border border-indigo-400 rounded-lg focus:outline-indigo-600" onChange={handleCourseInput} />
+                                <input value={course.price} required type="number" name="price" placeholder="₹ 0.00" className="p-2 border border-indigo-400 rounded-lg focus:outline-indigo-600" onChange={handleCourseInput} />
                             </div>
 
                             <div className="flex flex-col text-white space-y-1">
                                 <label>Discount <b className="text-rose-600">*</b></label>
-                                <input required type="number" name="discount" placeholder="10%" className="p-2 border border-indigo-400 rounded-lg focus:outline-indigo-600" onChange={handleCourseInput} />
+                                <input value={course.discount} required type="number" name="discount" placeholder="10%" className="p-2 border border-indigo-400 rounded-lg focus:outline-indigo-600" onChange={handleCourseInput} />
                             </div>
 
                             <div className="flex flex-col text-white space-y-1">
                                 <label>Duration <b className="text-rose-600">*</b></label>
-                                <input required type="number" name="duration" placeholder="Enter course duration" className="p-2 border border-indigo-400 rounded-lg focus:outline-indigo-600" onChange={handleCourseInput} />
+                                <input value={course.duration} required type="number" name="duration" placeholder="Enter course duration" className="p-2 border border-indigo-400 rounded-lg focus:outline-indigo-600" onChange={handleCourseInput} />
                             </div>
 
                             <div className="flex flex-col text-white space-y-1">
                                 <label>Descripton <b className="text-rose-600">*</b></label>
-                                <textarea rows='4' required type="text" name="description" placeholder="Explain about course" className="p-2 border border-indigo-400 rounded-lg focus:outline-indigo-600" onChange={handleCourseInput}></textarea>
+                                <textarea value={course.description} rows='4' required type="text" name="description" placeholder="Explain about course" className="p-2 border border-indigo-400 rounded-lg focus:outline-indigo-600" onChange={handleCourseInput}></textarea>
                             </div>
 
                             {
-                                courseLoading ? <button disabled className="mt-4 w-full py-2.5 text-center cursor-pointer bg-gray-600 rounded-lg font-medium text-black">Loading..</button> : <button className="mt-4 w-full py-2.5 text-center cursor-pointer bg-indigo-600 rounded-lg font-medium text-white">Create course</button>
+                                !id ? <button disabled={courseLoading} className="mt-4 w-full py-2.5 text-center cursor-pointer bg-indigo-600 rounded-lg font-medium text-white">
+                                    {
+                                        courseLoading ? 'loading..' : 'Create course'
+                                    }
+                                </button> : <button className="mt-4 w-full py-2.5 text-center cursor-pointer bg-rose-600 rounded-lg font-medium text-white">Save changes</button>
                             }
                         </form>
                     </div>
@@ -158,7 +181,7 @@ const Courses = () => {
                                     <i class="ri-delete-bin-line font-medium text-rose-600 text-lg"></i>
                                 </button>
 
-                                <button className="w-10 h-10 rounded-full border border-green-400 cursor-pointer">
+                                <button className="w-10 h-10 rounded-full border border-green-400 cursor-pointer" onClick={()=> editCourse(item)}>
                                     <i class="ri-edit-circle-line font-medium text-green-600 text-lg"></i>
                                 </button>
 
