@@ -8,6 +8,8 @@ const Courses = () => {
 
     const {data:product, error:productErr, isLoading:productLoading} = useSWR('/course/fetch', fetcher)
 
+    const {data:category, error:categoryErr, isLoading:categoryLoading} = useSWR('/category/fetch', fetcher)
+
     const emptyCourse = {
         title: '',
         category: '',
@@ -33,6 +35,12 @@ const Courses = () => {
     const create_course = async (e) => {
         try{
             e.preventDefault()
+
+            if(course.category === ""){
+                message.warning('please select category !')
+                return
+            }
+
             setCourseLoading(true)
             const {data} = await http.post('/course/create', course)
             message.success(data.message)
@@ -70,9 +78,11 @@ const Courses = () => {
         setOpenModel(true)
     }
 
-    const save_changes = (e) => {
+    const save_changes = async (e) => {
         e.preventDefault()
-        console.log(course)
+        
+        const {data} = await http.put(`/course/update/${id}`, course)
+        console.log(data)
     }
 
     const closeModel = () => {
@@ -101,7 +111,7 @@ const Courses = () => {
 
             {
                 openModel && 
-                <div className="w-full h-full overflow-y-scroll p-6 absolute bottom-0 left-0 animate__animated animate__pulse">
+                <div className="w-full h-full overflow-y-scroll p-6 absolute bottom-0 left-0 animate__animated animate__fadeIn">
 
                     <div className="w-6/12 h-[500px] bg-black absolute overflow-y-scroll rounded-lg" style={{
                         top: '50%',
@@ -124,10 +134,14 @@ const Courses = () => {
                             <div className="flex flex-col space-y-1">
                                 <label className="text-white">Select category <b className="text-rose-600">*</b></label>
 
-                                <select name="category" className="text-white bg-black rounded-lg p-2 border border-indigo-400 focus:outline-indigo-600" onChange={handleCourseInput}>
+                                <select value={course.category} name="category" className="text-white bg-black rounded-lg p-2 border border-indigo-400 focus:outline-indigo-600" onChange={handleCourseInput}>
                                     <option value="">Choose category</option>
-                                    <option value="home">Home</option>
-                                    <option value="programming">Programing</option>
+                                    
+                                    {
+                                        category && category.map((item, index) => (
+                                            <option key={index} value={item.title} className="capitalize">{item.title}</option>
+                                        ))
+                                    }
                                 </select>
                             </div>
 
@@ -178,19 +192,19 @@ const Courses = () => {
 
                             <div className="px-4 mb-4 space-x-3">
                                 <button className="w-10 h-10 rounded-full border border-rose-400 cursor-pointer" onClick={()=> deleteCourse(item._id)}>
-                                    <i class="ri-delete-bin-line font-medium text-rose-600 text-lg"></i>
+                                    <i className="ri-delete-bin-line font-medium text-rose-600 text-lg"></i>
                                 </button>
 
                                 <button className="w-10 h-10 rounded-full border border-green-400 cursor-pointer" onClick={()=> editCourse(item)}>
-                                    <i class="ri-edit-circle-line font-medium text-green-600 text-lg"></i>
+                                    <i className="ri-edit-circle-line font-medium text-green-600 text-lg"></i>
                                 </button>
 
                                 <button className="w-10 h-10 rounded-full border border-indigo-400 cursor-pointer">
-                                    <i class="ri-upload-2-line font-medium text-indigo-600 text-lg"></i>
+                                    <i className="ri-upload-2-line font-medium text-indigo-600 text-lg"></i>
                                 </button>
 
                                 <button className="w-10 h-10 rounded-full border border-cyan-400 cursor-pointer">
-                                    <i class="ri-add-line font-medium text-cyan-600 text-lg"></i>
+                                    <i className="ri-add-line font-medium text-cyan-600 text-lg"></i>
                                 </button>
                             </div>
                         </div>
