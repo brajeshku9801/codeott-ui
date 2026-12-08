@@ -16,7 +16,7 @@ const ProductPage = () => {
                 <h1 className="capitalize text-2xl">{slug.split("-").join(" ")}</h1>
 
                 <div>
-                    <img src={product.url} alt="title" width="100%" className="my-6 rounded-lg" />
+                    <img src={product.thumbnail} alt="title" width="100%" className="my-6 rounded-lg" />
 
                     <div className="flex space-x-3">
                         <label>₹ {product.price - (product.price * product.discount) / 100}</label>

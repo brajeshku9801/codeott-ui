@@ -1,11 +1,14 @@
 import { Carousel } from "antd";
 import { Link, useNavigate } from "react-router-dom"
-import {http} from './lib/http_request'
+import {fetcher, http} from './lib/http_request'
 import { useEffect, useState, useContext } from "react";
 import { message } from "antd";
 import Context from './lib/context'
+import useSWR from 'swr'
 
 const Home = () => {
+
+    const {data: courses, error: coursesErr, isLoading: coursesLoading} = useSWR('/course/fetch', fetcher)
 
     const emptyContacts = {
         fullname: '',
@@ -63,33 +66,6 @@ const Home = () => {
         navigate(`/product/${product.title.split(" ").join("-").toLowerCase()}`)
     }
 
-    const arr = [
-        {
-            title: 'HTML tutrial',
-            url: '/images/html.png',
-            price: 200,
-            discount: 10
-        },
-        {
-            title: 'CSS',
-            url: '/images/css.png',
-            price: 400,
-            discount: 10
-        },
-        {
-            title: 'Javascript full course',
-            url: '/images/javascript.png',
-            price: 499,
-            discount: 0
-        },
-        {
-            title: 'react',
-            url: '/images/react.png',
-            price: 300,
-            discount: 0
-        }
-    ]
-
     const contentStyle = {
         margin: 0,
         height: 'auto',
@@ -125,9 +101,9 @@ const Home = () => {
 
                                         <div className="text-center text-gray-600 border-b py-2">{user.email}</div>
 
-                                        <button className="mt-4 py-2 px-4 hover:bg-gray-300 w-full text-left">
+                                        <a href={`${user.role === 'admin' ? '/admin' : '/user'}`} className="mt-4 py-2 px-4 hover:bg-gray-300 w-full text-left">
                                             <i className="ri-dashboard-line"></i> Dashboard
-                                        </button>
+                                        </a>
 
                                         <button className="py-2 px-4 hover:bg-gray-300 w-full text-left" onClick={logout}>
                                             <i className="ri-logout-circle-r-line"></i> Logout
@@ -167,9 +143,9 @@ const Home = () => {
                 <h1 className="text-2xl font-semibold text-center text-violet-600 mb-6">Courses</h1>
                 <div className="grid lg:grid-cols-4 md:grid-cols-2 grid-cols-1 gap-6">
                     {
-                        arr.map((item, index)=> (
+                        courses && courses.map((item, index)=> (
                             <div key={index} className="bg-white shadow-lg border border-gray-300 rounded-lg overflow-hidden">
-                                <img src={item.url} alt={item.title} className="h-[180px] w-full" />
+                                <img src={item.thumbnail} alt={item.title} className="h-[180px] w-full object-cover" />
 
                                 <div className="px-6 py-4 space-y-3">
                                     <h1 className="text-lg font-medium">{item.title}</h1>

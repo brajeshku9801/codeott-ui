@@ -11,7 +11,7 @@ const Login = () => {
         password: ''
     }
 
-    const {userErr, setUserErr} = useContext(Context)
+    const {sessionLoading, setSessionLoading, setUserErr} = useContext(Context)
     const [form, setForm] = useState(emptyUser)
     const [type, setType] = useState(false)
     const navigate = useNavigate()
@@ -29,13 +29,20 @@ const Login = () => {
         try{
             e.preventDefault()
             const {data} = await http.post('/auth/login', form)
-            console.log(data)
+
             e.target.reset()
-            setUserErr(true)
+            setSessionLoading(true)
+            setUserErr(false)
             message.success(data.message)
 
             setTimeout(()=> {
-                navigate('/')
+                if(data.role === 'user'){
+                    navigate('/user')
+                    return
+                }
+
+                navigate('/admin')
+
             }, 2000)
         }
         catch(err){

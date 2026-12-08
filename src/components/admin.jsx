@@ -1,9 +1,14 @@
 import { useState } from "react"
 import {Link, Outlet, useLocation, Navigate} from 'react-router-dom'
+import { useContext } from "react"
+import Context from "./lib/context"
 
 const Admin = () => {
     const [open, setOpen] = useState(false)
     const location = useLocation()
+    const {user, userErr, setUserErr} = useContext(Context)
+
+    console.log(user)
 
     const menu_btn = [
         {
@@ -30,6 +35,12 @@ const Admin = () => {
 
     if(location.pathname === '/admin')
         return <Navigate to='/admin/dashboard' />
+
+    if(userErr)
+        return <Navigate to="/login" replace />
+
+    if(user.role !== 'admin')
+        return <Navigate to="/" replace />
 
     return(
         <div className="">

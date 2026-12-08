@@ -38,6 +38,7 @@ const App = () => {
   const [product, setProduct] = useState(null)
   const [user, setUser] = useState(null)
   const [userErr, setUserErr] = useState(false)
+  const [sessionLoading, setSessionLoading] = useState(false)
 
   useEffect(() => {
     const getSession = async () => {
@@ -46,16 +47,20 @@ const App = () => {
       setUser(data)
     }
     catch (err) {
+      
+      if(err.response.staus !== 200){
+        setUserErr(true)
+      }
+
       console.log(err.response ? err.response.data.message : err.message)
     }
   }
-  
     getSession()
-  }, [userErr, setUserErr])
+  }, [sessionLoading, setSessionLoading])
 
   return (
     <BrowserRouter>
-      <Context.Provider value={{ product, setProduct, user, setUser, userErr, setUserErr }}>
+      <Context.Provider value={{ product, setProduct, user, setUser, userErr, setUserErr, sessionLoading, setSessionLoading }}>
         <Routes>
           <Route path="/" element={getSuspense(Home)} />
           <Route path="/signup" element={getSuspense(Signup)} />

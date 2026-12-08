@@ -79,10 +79,41 @@ const Courses = () => {
     }
 
     const save_changes = async (e) => {
-        e.preventDefault()
-        
-        const {data} = await http.put(`/course/update/${id}`, course)
-        console.log(data)
+        try{
+            e.preventDefault()
+
+            const { data } = await http.put(`/course/update/${id}`, course)
+            message.success(data.message)
+            e.target.reset()
+            mutate('/course/fetch')
+            closeModel()
+        }
+        catch(err){
+            message.error(err.response ? err.response.data.message : err.message)
+        }
+    }
+
+    const uploadThumbnail = (id) => {
+        try{
+            const input = document.createElement('input')
+            input.type = 'file'
+            input.accept = "image/*"
+            input.click()
+
+            input.onchange = async (e) => {
+                const file = e.target.files[0]
+                
+                const formdata = new FormData()
+                formdata.append('thumb', file)
+                
+                const {data} = await http.put(`/course/upload-thumbnail/${id}`, formdata)
+                mutate('/course/fetch')
+                message.success(data.message)
+            }
+        }
+        catch(err){
+            message.error(err.response ? err.response.data.message : err.message)
+        }
     }
 
     const closeModel = () => {
@@ -181,7 +212,7 @@ const Courses = () => {
                 {
                     product && product.map((item, index) => (
                         <div key={index} className="my-6 border border-gray-400 rounded-lg overflow-hidden">
-                            <img src="/images/html.png" alt="html" className="w-full h-[200px] object-cover" />
+                            <img src={!item.thumbnail ? '/images/demo.jpg' : item.thumbnail} alt="html" className="w-full h-[200px] object-cover" />
 
                             <div className="px-4 space-x-3 my-4 font-medium">
                                 <h1 className="text-gray-800 text-lg mb-4">{item.title}</h1>
@@ -199,7 +230,7 @@ const Courses = () => {
                                     <i className="ri-edit-circle-line font-medium text-green-600 text-lg"></i>
                                 </button>
 
-                                <button className="w-10 h-10 rounded-full border border-indigo-400 cursor-pointer">
+                                <button className="w-10 h-10 rounded-full border border-indigo-400 cursor-pointer" onClick={()=> uploadThumbnail(item._id)}>
                                     <i className="ri-upload-2-line font-medium text-indigo-600 text-lg"></i>
                                 </button>
 
