@@ -3,6 +3,7 @@ import Context from "../lib/context"
 import { useContext } from "react"
 import {useRazorpay} from 'react-razorpay'
 import {http} from '../lib/http_request'
+import { message } from "antd"
 
 const ProductPage = () => {
 
@@ -12,24 +13,27 @@ const ProductPage = () => {
 
     const buy_now = async ()=> {
 
-        const {data} = await http.post('/payment/create-order')
+        const {data} = await http.post(`/payment/create-order/${product._id}`)
         console.log(data)
 
         const option = {
-            key: "rzp_test_Tvyk52aSIknSqg",
-            amount: 50000, // Amount in paise
-            currency: "INR",
-            name: "Test Company",
-            description: "Test Transaction",
+            key: data.notes.rzp_key_id,
+            amount: data.amount, // Amount in paise
+            currency: data.currency,
+            name: "CodeOtt",
+            image: 'https://plain-apac-prod-public.komododecks.com/202612/10/5CjuA9UlSjj36k08cpqf/image.png',
+            description: product.title,
             order_id: data.id, // Generate order_id on server
             handler: (response) => {
-                console.log(response);
-                alert("Payment Successful!");
+                message.success("Payment Successful!");
             },
             prefill: {
-                name: "John Doe",
-                email: "john.doe@example.com",
-                contact: "9999999999",
+                name: user.fullname,
+                email: user.email,
+                contact: user.mobile
+            },
+            notes: {
+                userId: user.id
             },
             theme: {
                 color: "#F37254",
@@ -38,6 +42,10 @@ const ProductPage = () => {
 
         const rzp = new Razorpay(option)
         rzp.open()
+
+        rzp.on('payment.failed', ()=> {
+            alert('payment failed')
+        })
     }
 
     if(!product){
