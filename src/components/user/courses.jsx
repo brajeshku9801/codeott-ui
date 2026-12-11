@@ -1,30 +1,50 @@
 import { Button } from "antd"
-import { useState } from "react"
+import { useEffect, useState } from "react"
+import {http} from '../lib/http_request'
 
 const Courses = () => {
+
+    const [payment, setPayment] = useState([])
+
+    useEffect(()=> {
+        const fetchCourses = async () => {
+            try{
+                const {data} = await http.get('/payment')
+                setPayment(data)
+            }
+            catch(err){
+                console.log(err.response ? err.response.data.message : err.message)
+            }
+        }
+
+        fetchCourses()
+    }, [])
 
     return(
         <div className="animate__animated animate__fadeIn">
             <h1 className="text-gray-600 text-sm mb-8">/user/courses</h1>
 
             <div className="grid grid-cols-3 gap-6">
-                        <div className="my-6 border border-gray-400 rounded-lg overflow-hidden">
-                            <img src="/images/html.png" alt="html" className="w-full h-[200px] object-cover" />
+                {
+                    payment.map((item, index) => (
+                        <div key={index} className="my-6 border border-gray-400 rounded-lg overflow-hidden">
+                            <img src={item.course.thumbnail} alt={item.course.title} className="w-full h-[200px] object-cover" />
 
-                            <div className="px-4 space-x-3 my-4 font-medium">
-                                <h1 className="text-gray-800 text-lg mb-4">HTML tutorial</h1>
-                                <label>₹ 8000</label>
-                                <del className="text-gray-500">₹ 10000</del>
-                                <span className="text-green-600">20%</span>
-                            </div>
+                            <div className="px-6">
 
-                            <div className="w-full px-6 py-4">
+                            <h1 className="text-xl font-medium text-left my-4">{item.course.title}</h1>
+
+                            <p>Lorem ipsum dolor sit, amet consectetur adipisicing elit.</p>
+
+                            <div className="w-full py-4">
                                 <button className="px-6 py-2 rounded-lg cursor-pointer bg-indigo-600 text-white w-full">
                                     Browse now
                                 </button>
                             </div>
+                            </div>
                         </div>
-
+                    ))
+                }
             </div>
         </div>
     )

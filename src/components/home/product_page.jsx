@@ -1,4 +1,4 @@
-import { useParams, Navigate } from "react-router-dom"
+import { useParams, Navigate, useNavigate } from "react-router-dom"
 import Context from "../lib/context"
 import { useContext } from "react"
 import {useRazorpay} from 'react-razorpay'
@@ -7,6 +7,7 @@ import { message } from "antd"
 
 const ProductPage = () => {
 
+    const navigate = useNavigate()
     const {slug} = useParams()
     const {product, user} = useContext(Context)
     const {Razorpay} = useRazorpay()
@@ -26,6 +27,8 @@ const ProductPage = () => {
             order_id: data.id, // Generate order_id on server
             handler: (response) => {
                 message.success("Payment Successful!");
+                
+                setTimeout(()=> {navigate('/user/courses')}, 2200)
             },
             prefill: {
                 name: user.fullname,
