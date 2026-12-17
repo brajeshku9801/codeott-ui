@@ -26,7 +26,6 @@ const Loading = () => {
                     <span className="w-2 h-2 bg-[#13A2FD] rounded-full animate-bounce [animation-delay:150ms]"></span>
                     <span className="w-2 h-2 bg-[#13A2FD] rounded-full animate-bounce [animation-delay:300ms]"></span>
                 </div>
-
             </div>
         </div>
     );

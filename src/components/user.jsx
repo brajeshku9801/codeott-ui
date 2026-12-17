@@ -1,9 +1,15 @@
-import { useState } from "react"
+import { useState, useContext } from "react"
 import {Link, Outlet, useLocation, Navigate} from 'react-router-dom'
+import Context from './lib/context'
+import useSWR from 'swr'
+import { fetcher } from "./lib/http_request"
 
 const User = () => {
     const [open, setOpen] = useState(false)
     const location = useLocation()
+    const {user, userErr} = useContext(Context)
+
+    useSWR('/auth/refresh-token', fetcher, {refreshInterval: 13*60*1000})
 
     const menu_btn = [
         {
@@ -30,6 +36,12 @@ const User = () => {
 
     if(location.pathname === '/user')
         return <Navigate to='/user/dashboard' />
+
+    if(userErr)
+        return <Navigate to="/login" replace />
+
+    if(user.role !== 'user' && user.role !== 'admin')
+        return <Navigate to="/" replace />
 
     return(
         <div className="">

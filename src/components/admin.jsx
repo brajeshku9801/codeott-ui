@@ -2,13 +2,15 @@ import { useState } from "react"
 import {Link, Outlet, useLocation, Navigate} from 'react-router-dom'
 import { useContext } from "react"
 import Context from "./lib/context"
+import useSWR from 'swr'
+import { fetcher } from "./lib/http_request"
 
 const Admin = () => {
     const [open, setOpen] = useState(false)
     const location = useLocation()
     const {user, userErr, setUserErr} = useContext(Context)
 
-    console.log(user)
+    useSWR('/auth/refresh-token', fetcher, {refreshInterval: 13*60*1000})
 
     const menu_btn = [
         {

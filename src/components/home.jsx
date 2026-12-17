@@ -10,6 +10,8 @@ const Home = () => {
 
     const {data: courses, error: coursesErr, isLoading: coursesLoading} = useSWR('/course/fetch', fetcher)
 
+    useSWR('/auth/refresh-token', fetcher, {refreshInterval: 13*60*1000})
+
     const emptyContacts = {
         fullname: '',
         email: '',

@@ -5,7 +5,7 @@ import Context from "./components/lib/context"
 import { useEffect } from "react"
 import { http } from "./components/lib/http_request"
 
-import Dashboard from "./components/admin/dashboard"
+const Dashboard = lazy(()=> import("./components/admin/dashboard"))
 import Courses from "./components/admin/courses"
 import Category from "./components/admin/category"
 import Settings from "./components/admin/settings"
