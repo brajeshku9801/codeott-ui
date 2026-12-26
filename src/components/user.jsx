@@ -1,13 +1,15 @@
 import { useState, useContext } from "react"
-import {Link, Outlet, useLocation, Navigate} from 'react-router-dom'
+import {Link, Outlet, useLocation, Navigate, useNavigate} from 'react-router-dom'
 import Context from './lib/context'
 import useSWR from 'swr'
-import { fetcher } from "./lib/http_request"
+import { fetcher, http } from "./lib/http_request"
+import { message } from "antd"
 
 const User = () => {
     const [open, setOpen] = useState(false)
     const location = useLocation()
     const {user, userErr} = useContext(Context)
+    const navigate = useNavigate()
 
     useSWR('/auth/refresh-token', fetcher, {refreshInterval: 13*60*1000})
 
@@ -34,6 +36,20 @@ const User = () => {
         }
     ]
 
+    const logout = async () => {
+        try{
+            const {data} = await http.get('/auth/logout')
+            message.success(data.message)
+
+            setTimeout(()=> {
+                navigate('/login')
+            }, 2000)
+        }
+        catch(err){
+            message.error(err.response ? err.response.data.message : err.message)
+        }
+    }
+
     if(location.pathname === '/user')
         return <Navigate to='/user/dashboard' />
 
@@ -51,7 +67,7 @@ const User = () => {
                 </div>
 
                 <div className="flex space-x-6 btn-menu">
-                    <button className="w-[40px] h-[40px] rounded-full border cursor-pointer">
+                    <button className="w-[40px] h-[40px] rounded-full border cursor-pointer" onClick={logout}>
                         <i className="ri-logout-circle-r-line"></i>
                     </button>
 

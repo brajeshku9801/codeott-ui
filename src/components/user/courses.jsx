@@ -1,10 +1,12 @@
 import { Button } from "antd"
 import { useEffect, useState } from "react"
+import {useNavigate} from 'react-router-dom'
 import {http} from '../lib/http_request'
 
 const Courses = () => {
 
     const [payment, setPayment] = useState([])
+    const navigate = useNavigate()
 
     useEffect(()=> {
         const fetchCourses = async () => {
@@ -19,6 +21,10 @@ const Courses = () => {
 
         fetchCourses()
     }, [])
+
+    const browse_now = (item) => {
+        navigate(`/user/class-room?data=${btoa(JSON.stringify(item))}`)
+    }
 
     return(
         <div className="animate__animated animate__fadeIn">
@@ -37,7 +43,7 @@ const Courses = () => {
                             <p>Lorem ipsum dolor sit, amet consectetur adipisicing elit.</p>
 
                             <div className="w-full py-4">
-                                <button className="px-6 py-2 rounded-lg cursor-pointer bg-indigo-600 text-white w-full">
+                                <button className="px-6 py-2 rounded-lg cursor-pointer bg-indigo-600 text-white w-full" onClick={()=>browse_now(item)}>
                                     Browse now
                                 </button>
                             </div>

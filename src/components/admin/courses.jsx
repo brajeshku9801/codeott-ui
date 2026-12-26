@@ -3,6 +3,7 @@ import { useState } from "react"
 import {http, fetcher} from '../lib/http_request'
 import { message } from "antd"
 import useSWR, { mutate } from 'swr'
+import { ClipLoader } from "react-spinners";
 
 const Courses = () => {
 
@@ -23,6 +24,7 @@ const Courses = () => {
     const [id, setId] = useState(null)
     const [openModel, setOpenModel] = useState(false)
     const [courseLoading, setCourseLoading] = useState(false)
+    const [num, setNum] = useState(null)
 
     const handleCourseInput = (e) => {
         const input = e.target
@@ -112,6 +114,32 @@ const Courses = () => {
             }
         }
         catch(err){
+            message.error(err.response ? err.response.data.message : err.message)
+        }
+    }
+
+    const uploadVideo = (id) => {
+        try{
+            const input = document.createElement('input')
+            input.type = 'file'
+            input.accept = 'video/*'
+            input.click()
+
+            input.onchange = async (e) => {
+                const file = e.target.files[0]
+                
+                const formdata = new FormData()
+                formdata.append('file', file)
+
+                setNum(id)
+                const {data} = await http.post(`/storage/upload/${id}`, formdata)
+                message.success(data.message)
+                setNum(null)
+
+            }
+        }
+        catch(err){
+            setNum(null)
             message.error(err.response ? err.response.data.message : err.message)
         }
     }
@@ -234,9 +262,12 @@ const Courses = () => {
                                     <i className="ri-upload-2-line font-medium text-indigo-600 text-lg"></i>
                                 </button>
 
-                                <button className="w-10 h-10 rounded-full border border-cyan-400 cursor-pointer">
-                                    <i className="ri-add-line font-medium text-cyan-600 text-lg"></i>
-                                </button>
+                                {
+                                    num === item._id ? <ClipLoader /> : <button className="w-10 h-10 rounded-full border border-cyan-400 cursor-pointer" onClick={() => uploadVideo(item._id)}>
+                                        <i className="ri-add-line font-medium text-cyan-600 text-lg"></i>
+                                    </button>
+                                }
+                                
                             </div>
                         </div>
                     ))

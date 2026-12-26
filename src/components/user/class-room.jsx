@@ -1,88 +1,46 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import {useSearchParams} from 'react-router-dom'
+import {http} from '../lib/http_request'
+import {message} from 'antd'
 
 const ClassRoom = () => {
 
     const [src, setSRC] = useState('')
+    const [params] = useSearchParams()
+    const [videoList, setVideoList] = useState([])
 
-    const videoList = [
-        {
-            label: 'what is html',
-            size: '12.04 mb',
-            icon: 'ri-live-line',
-            url: 'https://www.pexels.com/download/video/35199742/'
-        },
-        {
-            label: 'html part 2',
-            size: '15.04 mb',
-            icon: 'ri-live-line',
-            url: 'https://www.pexels.com/download/video/18138479/'
-        },
-        {
-            label: 'introduction to css',
-            size: '18.25 mb',
-            icon: 'ri-live-line',
-            url: 'https://www.pexels.com/download/video/856857/'
-        },
-        {
-            label: 'css selectors',
-            size: '10.50 mb',
-            icon: 'ri-live-line',
-            url: 'https://www.pexels.com/download/video/3129671/'
-        },
-        {
-            label: 'introduction to javascript',
-            size: '22.10 mb',
-            icon: 'ri-live-line',
-            url: 'https://www.pexels.com/download/video/3129595/'
-        },
-        {
-            label: 'javascript variables',
-            size: '14.80 mb',
-            icon: 'ri-live-line',
-            url: 'https://www.pexels.com/download/video/854401/'
-        },
-        {
-            label: 'javascript functions',
-            size: '19.35 mb',
-            icon: 'ri-live-line',
-            url: 'https://www.pexels.com/download/video/3129957/'
-        },
-        {
-            label: 'introduction to react js',
-            size: '25.60 mb',
-            icon: 'ri-live-line',
-            url: 'https://www.pexels.com/download/video/6804109/'
-        },
-        {
-            label: 'react components',
-            size: '16.45 mb',
-            icon: 'ri-live-line',
-            url: 'https://www.pexels.com/download/video/6804122/'
-        },
-        {
-            label: 'introduction to node js',
-            size: '20.75 mb',
-            icon: 'ri-live-line',
-            url: 'https://www.pexels.com/download/video/6804078/'
-        },
-        {
-            label: 'node js modules',
-            size: '13.20 mb',
-            icon: 'ri-live-line',
-            url: 'https://www.pexels.com/download/video/3195394/'
-        },
-        {
-            label: 'mongodb introduction',
-            size: '17.90 mb',
-            icon: 'ri-live-line',
-            url: 'https://www.pexels.com/download/video/6804091/'
+    const {course} = JSON.parse(atob(params.get("data")))
+
+    useEffect(()=> {
+        const getVideo = async () => {
+            try{
+                const {data} = await http.get(`/storage/fetch/${course._id}`)
+                setVideoList(data)
+            }
+            catch(err){
+                message.error(err.response ? err.response.data.message : err.message)
+            }
+        } 
+
+        getVideo()
+    })
+
+    const videoStreaming = async (path) => {
+        try{
+            const {data} = await http.post('/storage/download', {path}, {responseType: 'blob'})
+            
+            const url = await URL.createObjectURL(data)
+            setSRC(url)
         }
-    ];
+        catch(err){
+            message.error(err.response ? err.response.data.message : err.message)
+        }
+    }
 
     return(
         <div>
             <div className="border-b py-2 mb-6">
-                <h1 className="text-2xl">HTML Full Course</h1>
+                <h1 className="text-2xl capitalize">{course.title}</h1>
             </div>
             <div className="grid grid-cols-2 gap-4">
                 <div>
@@ -101,16 +59,18 @@ const ClassRoom = () => {
                     </div>
 
                     <p className="text-gray-700 text-justify py-4">
-                        Lorem ipsum dolor sit amet consectetur, adipisicing elit. Dolor suscipit magnam voluptatem cum reprehenderit, nesciunt eos voluptatum. Blanditiis voluptatem iste, fuga vitae sapiente repudiandae optio nisi impedit ipsa, voluptatibus dolores.
+                        {course.description}
                     </p>
                 </div>
 
                 <div className="flex flex-col space-y-1 h-[500px] overflow-y-scroll">
                     {
                         videoList.map((item, index) => (
-                            <button key={index} className="bg-gray-200 text-black cursor-pointer rounded-lg py-2 text-left px-6 capitalize" onClick={()=> setSRC(item.url)}>
-                                <i className={item.icon}></i> {item.label}
-                                <p>{item.size}</p>
+                            <button key={index} className="bg-gray-200 text-black cursor-pointer rounded-lg py-2 text-left px-6 capitalize" onClick={()=> videoStreaming(item.Key)}>
+                                <i className="ri-video-on-line"></i> {
+                                    item.Key.split('/').pop().split('-').pop()
+                                }
+                                <p>{(item.Size/1024/1024).toFixed(2)} mb</p>
                             </button>
                         ))
                     }
